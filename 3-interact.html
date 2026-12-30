@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Взаимодействие с объектом</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100%;height:100%;touch-action:none}.ui{position:fixed;top:8px;left:8px;right:8px;padding:8px;border-radius:8px;background:#1d1b3a;color:#fff;font:14px sans-serif}.ui a{color:#ffd166}</style>
+<script src="https://cdn.babylonjs.com/babylon.js"></script><script src="common.js"></script></head><body>
+<div class="ui"><a href="index.html">Меню</a>. <b>Взаимодействие с объектом</b>. Куб: нажмите или перетащите. Шар: нажмите, чтобы он подпрыгнул, или перетащите.</div><canvas></canvas>
+<script>
+start((scene, mat) => {
+  const B = BABYLON.MeshBuilder;
+  const box = B.CreateBox('box', { size: 1.5 }, scene);
+  box.position.set(-2, 1.2, 0); box.material = mat('#4895ef');
+  const drag = new BABYLON.PointerDragBehavior({ dragPlaneNormal: new BABYLON.Vector3(0, 0, 1) });
+  box.addBehavior(drag);
+  const colors = ['#e63946', '#06d6a0', '#ffd166', '#4895ef']; let i = 0;
+  box.actionManager = new BABYLON.ActionManager(scene);
+  box.actionManager.registerAction(new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickTrigger, () => {
+    box.material = mat(colors[i++ % colors.length]); box.rotation.y += Math.PI / 6;
+  }));
+  const ground = B.CreateGround('ground', { width: 10, height: 6 }, scene);
+  ground.material = mat('#6c757d');
+  const ball = B.CreateSphere('ball', { diameter: 1.5 }, scene);
+  ball.position.set(2, 0.75, 0); ball.material = mat('#e63946');
+  ball.addBehavior(new BABYLON.PointerDragBehavior({ dragPlaneNormal: new BABYLON.Vector3(0, 0, 1) }));
+  let jump = 0;
+  ball.actionManager = new BABYLON.ActionManager(scene);
+  ball.actionManager.registerAction(new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickTrigger, () => {
+    jump = 1; ball.material = mat(colors[i++ % colors.length]);
+  }));
+  // прыжок после нажатия
+  let base = 0.75;
+  scene.registerBeforeRender(() => {
+    if (jump <= 0) return;
+    if (jump === 1) base = ball.position.y;
+    jump -= engineStep();
+    ball.position.y = base + Math.sin(Math.PI * (1 - Math.max(jump, 0))) * 1.2;
+  });
+  const engineStep = () => scene.getEngine().getDeltaTime() / 600;
+  return ground;
+});
+</script></body></html>
