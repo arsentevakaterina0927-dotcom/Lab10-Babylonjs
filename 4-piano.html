@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пианино (бонус)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100%;height:100%;touch-action:none}.ui{position:fixed;top:8px;left:8px;right:8px;padding:8px;border-radius:8px;background:#1d1b3a;color:#fff;font:14px sans-serif}.ui a{color:#ffd166}</style>
+<script src="https://cdn.babylonjs.com/babylon.js"></script><script src="common.js"></script></head><body>
+<div class="ui"><a href="index.html">Меню</a>. <b>Пианино (бонус)</b>. Нажимайте клавиши мышью, пальцем или буквами A–K (чёрные: W E T Y U).</div><canvas></canvas>
+<script>
+let audio;
+function play(freq) {
+  audio = audio || new AudioContext(); audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.2);
+}
+const keys = {};
+start((scene, mat) => {
+  const key = (x, z, w, d, y, color, semitone) => {
+    const k = BABYLON.MeshBuilder.CreateBox('key', { width: w, height: 0.3, depth: d }, scene);
+    k.position.set(x, y, z); k.material = mat(color);
+    k.actionManager = new BABYLON.ActionManager(scene);
+    keys[semitone] = () => {
+      play(261.63 * 2 ** (semitone / 12));
+      k.position.y = y - 0.1; setTimeout(() => k.position.y = y, 150);
+    };
+    k.actionManager.registerAction(new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickDownTrigger, keys[semitone]));
+  };
+  [0, 2, 4, 5, 7, 9, 11, 12].forEach((s, i) => key((i - 3.5) * 0.75, 0, 0.7, 3, 1, '#f8f9fa', s));
+  [[0, 1], [1, 3], [3, 6], [4, 8], [5, 10]].forEach(([i, s]) => key((i - 3) * 0.75, 0.6, 0.45, 1.8, 1.25, '#212529', s));
+});
+const layout = ['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK'];
+addEventListener('keydown', e => { const s = layout.indexOf(e.code); if (s >= 0 && !e.repeat) keys[s](); });
+const btn = document.createElement('button'); btn.textContent = 'Сыграть гамму';
+btn.onclick = () => [0, 2, 4, 5, 7, 9, 11, 12].forEach((s, i) => setTimeout(keys[s], i * 350));
+document.querySelector('.ui').append(' ', btn);
+</script></body></html>

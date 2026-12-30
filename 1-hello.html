@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Первое приложение WebXR</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{width:100%;height:100%;touch-action:none}.ui{position:fixed;top:8px;left:8px;right:8px;padding:8px;border-radius:8px;background:#1d1b3a;color:#fff;font:14px sans-serif}.ui a{color:#ffd166}</style>
+<script src="https://cdn.babylonjs.com/babylon.js"></script><script src="common.js"></script></head><body>
+<div class="ui"><a href="index.html">Меню</a>. <b>Первое приложение WebXR</b>. </div><canvas></canvas>
+<script>
+start((scene, mat) => {
+  const box = BABYLON.MeshBuilder.CreateBox('box', { size: 2 }, scene);
+  box.position.y = 1; box.material = mat('#e63946');
+  scene.registerBeforeRender(() => box.rotation.y += 0.01);
+});
+</script></body></html>
